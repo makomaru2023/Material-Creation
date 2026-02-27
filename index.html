@@ -383,9 +383,9 @@
       </div>
     </div>
 
-    <!-- 対象者・難易度 -->
+    <!-- 対象者 -->
     <div class="acc-section" data-section="target">
-      <div class="acc-header"><h2>対象者・難易度</h2><span class="acc-toggle"></span></div>
+      <div class="acc-header"><h2>対象者</h2><span class="acc-toggle"></span></div>
       <div class="acc-body">
         <div class="form-group">
           <span class="form-label">対象者</span>
@@ -395,14 +395,6 @@
             <label class="radio-item"><input type="radio" name="target" value="術後の患者">術後の方</label>
             <label class="radio-item"><input type="radio" name="target" value="脳卒中後の患者">脳卒中後の方</label>
             <label class="radio-item"><input type="radio" name="target" value="整形外科疾患の患者">整形外科疾患の方</label>
-          </div>
-        </div>
-        <div class="form-group">
-          <span class="form-label">難易度</span>
-          <div class="radio-group" data-name="difficulty">
-            <label class="radio-item"><input type="radio" name="difficulty" value="初級（軽負荷・安全重視）" checked>初級（軽負荷）</label>
-            <label class="radio-item"><input type="radio" name="difficulty" value="中級（適度な負荷）">中級（適度な負荷）</label>
-            <label class="radio-item"><input type="radio" name="difficulty" value="上級（しっかり負荷をかける）">上級（高負荷）</label>
           </div>
         </div>
       </div>
@@ -423,7 +415,7 @@
             <label class="radio-item"><input type="radio" name="pose" value="四つ這い">四つ這い</label>
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="repsRadioSection">
           <span class="form-label">回数・セット</span>
           <div class="radio-group" data-name="reps">
             <label class="radio-item"><input type="radio" name="reps" value="10回 × 2セット">10回 × 2セット</label>
@@ -433,7 +425,7 @@
             <label class="radio-item"><input type="radio" name="reps" value="30秒キープ × 3セット">30秒キープ × 3</label>
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="repsCustomSection">
           <span class="form-label">回数の自由入力（任意）</span>
           <input type="text" id="repsCustom" placeholder="例：左右各5回 × 3セット">
           <p class="form-hint">入力すると上の選択より優先されます。</p>
@@ -516,14 +508,39 @@
   // ===== Content options per material type =====
   const contentMap = {
     exercise: [
+      // 歩行・動作系
       { value: '歩行訓練', label: '歩行訓練' },
-      { value: 'ヒールライズ（踵上げ）', label: 'ヒールライズ（踵上げ）' },
+      { value: 'タンデム歩行（継ぎ足歩行）', label: 'タンデム歩行' },
+      { value: 'サイドステップ（横歩き訓練）', label: 'サイドステップ' },
+      { value: 'ステップ訓練（段差昇降）', label: 'ステップ訓練' },
+      { value: '立ち上がり訓練（椅子からの起立）', label: '立ち上がり訓練' },
+      // 下肢筋力系
       { value: 'スクワット', label: 'スクワット' },
+      { value: 'ハーフスクワット', label: 'ハーフスクワット' },
+      { value: 'ヒールライズ（踵上げ）', label: 'ヒールライズ' },
+      { value: 'カーフレイズ（立位踵上げ）', label: 'カーフレイズ' },
+      { value: 'つま先上げ（背屈訓練）', label: 'つま先上げ' },
+      { value: 'アンクルポンプ（足首ポンプ運動）', label: 'アンクルポンプ' },
+      { value: 'タオルギャザー（足趾把持訓練）', label: 'タオルギャザー' },
+      // 膝・大腿系
       { value: 'パテラセッティング（膝伸展訓練）', label: 'パテラセッティング' },
-      { value: '立ち上がり訓練', label: '立ち上がり訓練' },
-      { value: '片脚立ち（バランス訓練）', label: '片脚立ち' },
       { value: 'SLR（下肢挙上訓練）', label: 'SLR（下肢挙上）' },
-      { value: 'カーフレイズ', label: 'カーフレイズ' },
+      { value: '膝屈伸運動（座位）', label: '膝屈伸（座位）' },
+      // 股関節・体幹系
+      { value: '股関節外転運動（脚開き）', label: '股関節外転' },
+      { value: '内転筋訓練（股関節内転）', label: '内転筋訓練' },
+      { value: 'ブリッジ運動（臀部挙上）', label: 'ブリッジ運動' },
+      { value: 'クラムシェル（股関節外旋訓練）', label: 'クラムシェル' },
+      { value: '腸腰筋ストレッチ（ランジ姿勢）', label: '腸腰筋ストレッチ' },
+      // バランス系
+      { value: '片脚立ち（バランス訓練）', label: '片脚立ち' },
+      { value: '手すりつかまり立ち（バランス練習）', label: '手すり立ち練習' },
+      // 上肢・全身系
+      { value: '肩の振り子運動（コッドマン体操）', label: 'コッドマン体操' },
+      { value: '肩の自動介助運動（プーリー）', label: 'プーリー運動' },
+      { value: '肘の屈伸運動', label: '肘屈伸運動' },
+      { value: '手指の握り・開き運動', label: '手指握り開き' },
+      { value: '体幹回旋運動（座位ひねり）', label: '体幹回旋' },
     ],
     stretch: [
       { value: '肩のストレッチ', label: '肩のストレッチ' },
@@ -564,6 +581,11 @@
     document.getElementById('contentLabel').textContent = contentLabelMap[materialType] || '実施内容';
     // Re-attach listeners for new radios
     container.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', renderPrompt));
+
+    // ADL指導の場合は回数・セットを非表示
+    const isAdl = materialType === 'adl';
+    document.getElementById('repsRadioSection').style.display = isAdl ? 'none' : '';
+    document.getElementById('repsCustomSection').style.display = isAdl ? 'none' : '';
   }
 
   // ===== Style descriptions map =====
@@ -595,9 +617,8 @@
     const aspectRatio = getRadio('aspectRatio');
     const content = getInput('contentCustom') || getRadio('content');
     const target = getRadio('target');
-    const difficulty = getRadio('difficulty');
     const pose = getRadio('pose');
-    const reps = getInput('repsCustom') || getRadio('reps');
+    const reps = materialType === 'adl' ? '' : (getInput('repsCustom') || getRadio('reps'));
     const style = getRadio('style');
     const textDisplay = getRadio('textDisplay');
     const caution = getRadio('caution');
@@ -625,7 +646,6 @@
     p += `【実施内容】\n`;
     p += `- 内容：${content}\n`;
     if (target) p += `- 対象者：${target}\n`;
-    if (difficulty) p += `- 難易度：${difficulty}\n`;
     if (pose) p += `- 開始姿勢：${pose}\n`;
     if (reps) p += `- 回数：${reps}\n`;
     p += `\n`;
