@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>自主トレ素材つくれるくん - Nano Banana プロンプトジェネレーター</title>
+  <title>自主トレ素材つくるくん。- Nano Banana プロンプトジェネレーター</title>
   <style>
     :root {
       --primary: #d97706;
@@ -310,8 +310,8 @@
   <div class="app-header-left">
     <div class="app-logo">&#x1F3CB;</div>
     <div class="app-title-group">
-      <h1>自主トレ素材つくれるくん</h1>
-      <p>リハビリ自主トレ素材をコピペで作る Nano Banana ジェネレーター</p>
+      <h1>自主トレ素材つくるくん。</h1>
+      <p>nanobananaで使える自主トレイラストのプロンプトが、選ぶだけで一発完成。</p>
     </div>
   </div>
   <div class="header-actions">
@@ -337,9 +337,9 @@
         <div class="form-group">
           <span class="form-label">素材タイプ</span>
           <div class="radio-group" data-name="materialType">
-            <label class="radio-item"><input type="radio" name="materialType" value="exercise" checked>自主トレ指導書</label>
-            <label class="radio-item"><input type="radio" name="materialType" value="stretch">ストレッチカード</label>
-            <label class="radio-item"><input type="radio" name="materialType" value="adl">ADL指導書</label>
+            <label class="radio-item"><input type="radio" name="materialType" value="exercise" checked>自主トレ指導</label>
+            <label class="radio-item"><input type="radio" name="materialType" value="stretch">ストレッチ</label>
+            <label class="radio-item"><input type="radio" name="materialType" value="adl">ADL指導</label>
           </div>
           <p class="form-hint">素材タイプに応じてプロンプトの構成が変わります。</p>
         </div>
@@ -364,50 +364,21 @@
       </div>
     </div>
 
-    <!-- 対象部位 -->
-    <div class="acc-section" data-section="bodyPart">
-      <div class="acc-header"><h2>対象部位</h2><span class="acc-toggle"></span></div>
+    <!-- 内容選択 -->
+    <div class="acc-section" data-section="content">
+      <div class="acc-header"><h2>内容選択</h2><span class="acc-toggle"></span></div>
       <div class="acc-body">
         <div class="form-group">
-          <span class="form-label">部位</span>
-          <div class="radio-group" data-name="bodyPart">
-            <label class="radio-item"><input type="radio" name="bodyPart" value="肩関節">肩関節</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="肘関節">肘関節</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="手関節・手指">手関節・手指</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="股関節">股関節</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="膝関節">膝関節</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="足関節・足趾">足関節・足趾</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="頚部">頚部</label>
-            <label class="radio-item"><input type="radio" name="bodyPart" value="腰部・体幹">腰部・体幹</label>
+          <span class="form-label" id="contentLabel">実施内容</span>
+          <div class="radio-group" id="contentOptions">
+            <!-- 素材タイプに応じて動的に生成 -->
           </div>
+          <p class="form-hint">素材タイプに応じて選択肢が変わります。</p>
         </div>
         <div class="form-group">
-          <span class="form-label">部位の自由入力（任意）</span>
-          <input type="text" id="bodyPartCustom" placeholder="例：肩甲骨まわり、骨盤底筋 など">
-          <p class="form-hint">上の選択肢にない場合はここに入力。入力すると上の選択より優先されます。</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- 運動内容 -->
-    <div class="acc-section" data-section="exercise">
-      <div class="acc-header"><h2>運動内容</h2><span class="acc-toggle"></span></div>
-      <div class="acc-body">
-        <div class="form-group">
-          <span class="form-label">運動タイプ</span>
-          <div class="radio-group" data-name="exerciseType">
-            <label class="radio-item"><input type="radio" name="exerciseType" value="ストレッチ">ストレッチ</label>
-            <label class="radio-item"><input type="radio" name="exerciseType" value="筋力トレーニング">筋力トレーニング</label>
-            <label class="radio-item"><input type="radio" name="exerciseType" value="関節可動域訓練（ROM訓練）">関節可動域訓練</label>
-            <label class="radio-item"><input type="radio" name="exerciseType" value="バランス訓練">バランス訓練</label>
-            <label class="radio-item"><input type="radio" name="exerciseType" value="歩行訓練">歩行訓練</label>
-            <label class="radio-item"><input type="radio" name="exerciseType" value="ADL訓練">ADL訓練</label>
-          </div>
-        </div>
-        <div class="form-group">
-          <span class="form-label">具体的な運動名（任意）</span>
-          <input type="text" id="exerciseName" placeholder="例：パテラセッティング、タオルギャザー、カーフレイズ">
-          <p class="form-hint">具体的な運動名を入力するとプロンプトの精度が上がります。</p>
+          <span class="form-label">その他・自由入力（任意）</span>
+          <input type="text" id="contentCustom" placeholder="上記にない内容はここに入力">
+          <p class="form-hint">入力すると上の選択より優先されます。</p>
         </div>
       </div>
     </div>
@@ -542,6 +513,59 @@
     });
   });
 
+  // ===== Content options per material type =====
+  const contentMap = {
+    exercise: [
+      { value: '歩行訓練', label: '歩行訓練' },
+      { value: 'ヒールライズ（踵上げ）', label: 'ヒールライズ（踵上げ）' },
+      { value: 'スクワット', label: 'スクワット' },
+      { value: 'パテラセッティング（膝伸展訓練）', label: 'パテラセッティング' },
+      { value: '立ち上がり訓練', label: '立ち上がり訓練' },
+      { value: '片脚立ち（バランス訓練）', label: '片脚立ち' },
+      { value: 'SLR（下肢挙上訓練）', label: 'SLR（下肢挙上）' },
+      { value: 'カーフレイズ', label: 'カーフレイズ' },
+    ],
+    stretch: [
+      { value: '肩のストレッチ', label: '肩のストレッチ' },
+      { value: '首・頚部のストレッチ', label: '首・頚部' },
+      { value: 'ハムストリングのストレッチ', label: 'ハムストリング' },
+      { value: '股関節のストレッチ', label: '股関節' },
+      { value: '腸腰筋のストレッチ', label: '腸腰筋' },
+      { value: '体幹のストレッチ', label: '体幹' },
+      { value: '足首のストレッチ', label: '足首' },
+      { value: '胸（大胸筋）のストレッチ', label: '胸（大胸筋）' },
+    ],
+    adl: [
+      { value: '階段昇降', label: '階段昇降' },
+      { value: '入浴動作（浴槽の出入り）', label: '入浴動作' },
+      { value: '更衣動作（着替え）', label: '更衣動作' },
+      { value: 'トイレ動作', label: 'トイレ動作' },
+      { value: '歩行補助具の使い方', label: '歩行補助具' },
+      { value: '起居動作（寝返り・起き上がり）', label: '起居動作' },
+      { value: '移乗動作', label: '移乗動作' },
+      { value: '調理動作', label: '調理動作' },
+    ]
+  };
+
+  const contentLabelMap = {
+    exercise: '自主トレ内容',
+    stretch: 'ストレッチ内容',
+    adl: 'ADL内容'
+  };
+
+  // ===== Render content options =====
+  function updateContentOptions() {
+    const materialType = getRadio('materialType');
+    const options = contentMap[materialType] || contentMap.exercise;
+    const container = document.getElementById('contentOptions');
+    container.innerHTML = options.map((opt, i) =>
+      `<label class="radio-item"><input type="radio" name="content" value="${opt.value}"${i === 0 ? ' checked' : ''}>${opt.label}</label>`
+    ).join('');
+    document.getElementById('contentLabel').textContent = contentLabelMap[materialType] || '実施内容';
+    // Re-attach listeners for new radios
+    container.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', renderPrompt));
+  }
+
   // ===== Style descriptions map =====
   const styleMap = {
     simple: '医療向けのシンプルな線画イラスト。白背景。黒い輪郭線で人体を描き、動きの方向を矢印で明示する。色は最小限（アクセント1色まで）。清潔感があり、印刷しても見やすいデザイン',
@@ -551,9 +575,9 @@
   };
 
   const materialTypeLabels = {
-    exercise: '自主トレ指導書',
-    stretch: 'ストレッチカード',
-    adl: 'ADL指導書'
+    exercise: '自主トレ指導',
+    stretch: 'ストレッチ',
+    adl: 'ADL指導'
   };
 
   // ===== Get form value helper =====
@@ -569,9 +593,7 @@
   function buildPrompt() {
     const materialType = getRadio('materialType');
     const aspectRatio = getRadio('aspectRatio');
-    const bodyPart = getInput('bodyPartCustom') || getRadio('bodyPart');
-    const exerciseType = getRadio('exerciseType');
-    const exerciseName = getInput('exerciseName');
+    const content = getInput('contentCustom') || getRadio('content');
     const target = getRadio('target');
     const difficulty = getRadio('difficulty');
     const pose = getRadio('pose');
@@ -581,28 +603,13 @@
     const caution = getRadio('caution');
     const notes = getInput('notes');
 
-    // Update meta
-    const metaLabel = materialTypeLabels[materialType] || '自主トレ指導書';
+    const metaLabel = materialTypeLabels[materialType] || '自主トレ指導';
     document.getElementById('previewMeta').textContent = `${metaLabel} ・ ${aspectRatio || '3:4'} ・ v1.0.0`;
 
-    // Need at least body part or exercise type
-    if (!bodyPart && !exerciseType) {
+    if (!content) {
       document.getElementById('promptOutput').innerHTML =
-        '<span class="prompt-empty">左のパネルで「対象部位」または「運動内容」を選択すると、\nここにプロンプトがリアルタイムで生成されます。</span>';
+        '<span class="prompt-empty">左のパネルで「内容選択」を選ぶと、\nここにプロンプトがリアルタイムで生成されます。</span>';
       return '';
-    }
-
-    // Build title
-    let title = '';
-    if (bodyPart && exerciseType) {
-      title = `${bodyPart}の${exerciseType}`;
-    } else if (bodyPart) {
-      title = `${bodyPart}の自主トレーニング`;
-    } else {
-      title = exerciseType;
-    }
-    if (exerciseName) {
-      title += `（${exerciseName}）`;
     }
 
     let p = '';
@@ -614,11 +621,9 @@
     p += `【素材タイプ】${metaLabel}\n`;
     p += `【比率】${aspectRatio}\n\n`;
 
-    // Exercise content
-    p += `【運動内容】\n`;
-    if (bodyPart) p += `- 対象部位：${bodyPart}\n`;
-    if (exerciseType) p += `- 運動タイプ：${exerciseType}\n`;
-    if (exerciseName) p += `- 運動名：${exerciseName}\n`;
+    // Content
+    p += `【実施内容】\n`;
+    p += `- 内容：${content}\n`;
     if (target) p += `- 対象者：${target}\n`;
     if (difficulty) p += `- 難易度：${difficulty}\n`;
     if (pose) p += `- 開始姿勢：${pose}\n`;
@@ -628,12 +633,10 @@
     // Text in image
     if (textDisplay !== 'none') {
       p += `【画像内テキスト】\n`;
-      p += `- タイトル：「${title}」を大きく読みやすく配置\n`;
+      p += `- タイトル：「${content}」を大きく読みやすく配置\n`;
       if (textDisplay === 'title_reps' && reps) {
         p += `- 回数表示：「${reps}」をタイトル下に配置\n`;
       }
-
-      // Caution text
       if (caution === 'pain') {
         p += `- 注意書き：「※痛みが出たら中止してください」を下部に小さく配置\n`;
       } else if (caution === 'breath') {
@@ -663,7 +666,6 @@
     p += `- テクスチャ：使わない（ノイズなし）\n`;
     p += `- グラデーションは使わない\n`;
 
-    // Notes
     if (notes) {
       p += `\n【補足】\n${notes}\n`;
     }
@@ -680,10 +682,15 @@
   }
 
   // ===== Auto-update on any input change =====
-  document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', renderPrompt));
+  document.querySelectorAll('input[name="materialType"]').forEach(r => r.addEventListener('change', () => {
+    updateContentOptions();
+    renderPrompt();
+  }));
+  document.querySelectorAll('input[type="radio"]:not([name="materialType"])').forEach(r => r.addEventListener('change', renderPrompt));
   document.querySelectorAll('input[type="text"], textarea').forEach(el => el.addEventListener('input', renderPrompt));
 
-  // Initial render
+  // Initial setup
+  updateContentOptions();
   renderPrompt();
 
   // ===== Header Buttons =====
@@ -705,6 +712,7 @@
     if (!confirm('すべての設定をリセットしますか？')) return;
     document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = r.defaultChecked; });
     document.querySelectorAll('input[type="text"], textarea').forEach(el => { el.value = ''; });
+    updateContentOptions();
     renderPrompt();
   });
 
@@ -724,8 +732,7 @@
   document.getElementById('exportBtn').addEventListener('click', () => {
     const data = {};
     document.querySelectorAll('input[type="radio"]:checked').forEach(r => { data[r.name] = r.value; });
-    data.bodyPartCustom = getInput('bodyPartCustom');
-    data.exerciseName = getInput('exerciseName');
+    data.contentCustom = getInput('contentCustom');
     data.repsCustom = getInput('repsCustom');
     data.notes = getInput('notes');
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -747,9 +754,8 @@
     reader.onload = (ev) => {
       try {
         const data = JSON.parse(ev.target.result);
-        // Restore radios
         Object.keys(data).forEach(key => {
-          if (['bodyPartCustom', 'exerciseName', 'repsCustom', 'notes'].includes(key)) {
+          if (['contentCustom', 'repsCustom', 'notes'].includes(key)) {
             const el = document.getElementById(key);
             if (el) el.value = data[key] || '';
           } else {
@@ -757,6 +763,7 @@
             if (radio) radio.checked = true;
           }
         });
+        updateContentOptions();
         renderPrompt();
       } catch {
         alert('JSONファイルの読み込みに失敗しました。');
