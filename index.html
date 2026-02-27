@@ -3,458 +3,770 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>自主トレ素材つくれるくん</title>
+  <title>自主トレ素材つくれるくん - Nano Banana プロンプトジェネレーター</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --bg: #f8fafc;
+      --primary: #d97706;
+      --primary-bg: #fffbeb;
+      --bg: #fafaf9;
       --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --accent: #f0f9ff;
-      --success: #10b981;
+      --border: #e7e5e4;
+      --border-dark: #d6d3d1;
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --text-light: #a8a29e;
+      --accent: #f59e0b;
+      --btn-dark: #292524;
+      --btn-dark-hover: #1c1917;
+      --prompt-bg: #fafaf9;
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      font-size: 14px;
     }
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 24px 16px 48px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    header h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    .form-section {
+    /* ===== Header ===== */
+    .app-header {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-logo {
+      width: 44px;
+      height: 44px;
+      background: var(--primary-bg);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .app-title-group h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .app-title-group p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .header-btn:hover { background: var(--bg); }
+    .header-btn.primary {
+      background: var(--btn-dark);
+      color: #fff;
+      border-color: var(--btn-dark);
+    }
+    .header-btn.primary:hover { background: var(--btn-dark-hover); }
+    .header-btn.copied {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
     }
 
-    .form-section h2 {
+    /* ===== Main Layout ===== */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      min-height: calc(100vh - 77px);
+    }
+
+    /* ===== Left Panel (Settings) ===== */
+    .settings-panel {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      max-height: calc(100vh - 77px);
+      padding-bottom: 40px;
+    }
+
+    /* Accordion Section */
+    .acc-section {
+      border-bottom: 1px solid var(--border);
+    }
+    .acc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .acc-header:hover { background: var(--primary-bg); }
+    .acc-header h2 {
       font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--primary);
-      display: inline-block;
+      font-weight: 700;
     }
+    .acc-toggle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      width: 24px;
+      text-align: center;
+      line-height: 1;
+    }
+    .acc-body {
+      padding: 0 24px 20px;
+    }
+    .acc-section.collapsed .acc-body { display: none; }
+    .acc-section.collapsed .acc-toggle::after { content: "+"; }
+    .acc-section:not(.collapsed) .acc-toggle::after { content: "\2212"; }
 
+    /* Form Elements */
     .form-group {
       margin-bottom: 16px;
     }
-
-    .form-group:last-child {
-      margin-bottom: 0;
-    }
-
-    label {
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       color: var(--text);
     }
-
-    select, input[type="text"], textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: var(--bg);
-      color: var(--text);
-      transition: border-color 0.2s;
+    .form-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
-    select:focus, input[type="text"]:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 60px;
-    }
-
-    .chip-group {
+    /* Radio Group */
+    .radio-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 8px 16px;
     }
-
-    .chip {
-      padding: 6px 14px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      background: var(--card);
-      transition: all 0.2s;
-      user-select: none;
-    }
-
-    .chip:hover {
-      border-color: var(--primary);
-      background: var(--accent);
-    }
-
-    .chip.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .generate-btn {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      margin-bottom: 20px;
-    }
-
-    .generate-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .generate-btn:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    .output-section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      display: none;
-    }
-
-    .output-section.visible {
-      display: block;
-    }
-
-    .output-section h2 {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .prompt-output {
-      background: #1e293b;
-      color: #e2e8f0;
-      border-radius: 8px;
-      padding: 16px;
-      font-size: 0.9rem;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-bottom: 12px;
-      min-height: 80px;
-    }
-
-    .copy-btn {
-      display: inline-flex;
+    .radio-item {
+      display: flex;
       align-items: center;
       gap: 6px;
-      padding: 10px 20px;
-      background: var(--success);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      font-size: 0.85rem;
+    }
+    .radio-item input[type="radio"] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-dark);
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .radio-item input[type="radio"]:checked {
+      border-color: var(--accent);
+    }
+    .radio-item input[type="radio"]:checked::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
     }
 
-    .copy-btn:hover {
-      background: #059669;
+    /* Select */
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: var(--card);
+      color: var(--text);
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
-    .copy-btn.copied {
-      background: #64748b;
+    /* Text Input / Textarea */
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: var(--card);
+      color: var(--text);
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 56px;
     }
 
-    .tip {
-      margin-top: 12px;
-      padding: 12px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      color: #92400e;
-      line-height: 1.5;
+    /* ===== Right Panel (Prompt Preview) ===== */
+    .preview-panel {
+      overflow-y: auto;
+      max-height: calc(100vh - 77px);
+      background: var(--card);
+    }
+    .preview-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 10;
+    }
+    .preview-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .preview-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .preview-body {
+      padding: 20px 24px 40px;
+    }
+    .prompt-text {
+      font-size: 0.85rem;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+    .prompt-text .section-title {
+      font-weight: 700;
+    }
+    .prompt-empty {
+      color: var(--text-light);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 60px 20px;
+      line-height: 1.8;
     }
 
-    @media (max-width: 480px) {
-      .container { padding: 16px 12px 32px; }
-      header h1 { font-size: 1.3rem; }
-      .form-section { padding: 16px; }
+    /* ===== Responsive ===== */
+    @media (max-width: 840px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .settings-panel {
+        border-right: none;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .preview-panel {
+        max-height: none;
+        overflow-y: visible;
+        border-top: 2px solid var(--accent);
+      }
+      .header-actions { gap: 4px; }
+      .header-btn { padding: 6px 10px; font-size: 0.75rem; }
+    }
+    @media (max-width: 520px) {
+      .app-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+      .header-actions { width: 100%; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+
+<!-- ===== Header ===== -->
+<header class="app-header">
+  <div class="app-header-left">
+    <div class="app-logo">&#x1F3CB;</div>
+    <div class="app-title-group">
       <h1>自主トレ素材つくれるくん</h1>
-      <p>Nano Banana で使えるリハビリ自主トレ素材用プロンプトを簡単生成</p>
-    </header>
-
-    <!-- 部位選択 -->
-    <div class="form-section">
-      <h2>対象部位</h2>
-      <div class="form-group">
-        <label>部位を選んでください</label>
-        <div class="chip-group" id="bodyPartChips">
-          <span class="chip" data-value="肩関節">肩関節</span>
-          <span class="chip" data-value="肘関節">肘関節</span>
-          <span class="chip" data-value="手関節・手指">手関節・手指</span>
-          <span class="chip" data-value="股関節">股関節</span>
-          <span class="chip" data-value="膝関節">膝関節</span>
-          <span class="chip" data-value="足関節・足趾">足関節・足趾</span>
-          <span class="chip" data-value="頚部">頚部</span>
-          <span class="chip" data-value="腰部・体幹">腰部・体幹</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 運動の種類 -->
-    <div class="form-section">
-      <h2>運動の種類</h2>
-      <div class="form-group">
-        <label>運動タイプを選んでください</label>
-        <div class="chip-group" id="exerciseTypeChips">
-          <span class="chip" data-value="ストレッチ（柔軟性改善）">ストレッチ</span>
-          <span class="chip" data-value="筋力トレーニング（筋力強化）">筋力トレーニング</span>
-          <span class="chip" data-value="関節可動域訓練（ROM訓練）">関節可動域訓練</span>
-          <span class="chip" data-value="バランス訓練（バランス能力向上）">バランス訓練</span>
-          <span class="chip" data-value="歩行訓練（歩行能力改善）">歩行訓練</span>
-          <span class="chip" data-value="日常生活動作訓練（ADL訓練）">ADL訓練</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 詳細設定 -->
-    <div class="form-section">
-      <h2>詳細設定</h2>
-
-      <div class="form-group">
-        <label for="target">対象者</label>
-        <select id="target">
-          <option value="">選択してください</option>
-          <option value="高齢者（65歳以上）">高齢者</option>
-          <option value="成人（一般）">成人（一般）</option>
-          <option value="術後リハビリ中の患者">術後の方</option>
-          <option value="脳卒中後の患者">脳卒中後の方</option>
-          <option value="整形外科疾患の患者">整形外科疾患の方</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="difficulty">難易度</label>
-        <select id="difficulty">
-          <option value="">選択してください</option>
-          <option value="初級（負荷が軽く安全に行える）">初級（軽負荷）</option>
-          <option value="中級（適度な負荷）">中級（適度な負荷）</option>
-          <option value="上級（しっかり負荷をかける）">上級（高負荷）</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="pose">姿勢・体位</label>
-        <select id="pose">
-          <option value="">選択してください</option>
-          <option value="座位（椅子に座った状態）">座位（椅子）</option>
-          <option value="立位（立った状態）">立位</option>
-          <option value="臥位（仰向けに寝た状態）">臥位（仰向け）</option>
-          <option value="側臥位（横向きに寝た状態）">側臥位（横向き）</option>
-          <option value="四つ這い">四つ這い</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="style">画像スタイル</label>
-        <select id="style">
-          <option value="">選択してください</option>
-          <option value="医療向けのシンプルなイラスト、線画ベース、白背景、わかりやすい矢印で動きの方向を示す">シンプルなイラスト（線画）</option>
-          <option value="やさしい色合いのフラットデザインイラスト、親しみやすいキャラクター">フラットデザイン（親しみやすい）</option>
-          <option value="写実的な3Dレンダリング、解剖学的に正確な人体モデル">3Dモデル（リアル）</option>
-          <option value="手書き風の温かみのあるイラスト、パステルカラー">手書き風イラスト</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="reps">回数・セット</label>
-        <select id="reps">
-          <option value="">選択してください</option>
-          <option value="10回 × 2セット">10回 × 2セット</option>
-          <option value="10回 × 3セット">10回 × 3セット</option>
-          <option value="15回 × 2セット">15回 × 2セット</option>
-          <option value="20秒キープ × 3セット">20秒キープ × 3セット</option>
-          <option value="30秒キープ × 3セット">30秒キープ × 3セット</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="notes">補足・特記事項（任意）</label>
-        <textarea id="notes" placeholder="例：痛みが出たら中止する注意書きを入れたい、セラバンドを使用 など"></textarea>
-      </div>
-    </div>
-
-    <!-- 生成ボタン -->
-    <button class="generate-btn" id="generateBtn">プロンプトを生成する</button>
-
-    <!-- 出力 -->
-    <div class="output-section" id="outputSection">
-      <h2>生成されたプロンプト</h2>
-      <div class="prompt-output" id="promptOutput"></div>
-      <button class="copy-btn" id="copyBtn">コピーする</button>
-      <div class="tip">
-        このプロンプトをコピーして、Google Gemini（Nano Banana）の画像生成に貼り付けてください。必要に応じてプロンプトを微調整すると、より理想的な素材が生成されます。
-      </div>
+      <p>リハビリ自主トレ素材をコピペで作る Nano Banana ジェネレーター</p>
     </div>
   </div>
+  <div class="header-actions">
+    <button class="header-btn" id="resetBtn">リセット</button>
+    <button class="header-btn" id="copyBtn">コピー</button>
+    <button class="header-btn primary" id="downloadBtn">MDをダウンロード</button>
+    <button class="header-btn" id="exportBtn">設定JSONを書き出し</button>
+    <button class="header-btn" id="importBtn">設定JSONの読み込み</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+</header>
 
-  <script>
-    // Chip selection (single select per group)
-    document.querySelectorAll('.chip-group').forEach(group => {
-      group.querySelectorAll('.chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-          chip.classList.toggle('selected');
-        });
-      });
+<!-- ===== Main ===== -->
+<div class="main-layout">
+
+  <!-- Left: Settings -->
+  <div class="settings-panel">
+
+    <!-- 基本設定 -->
+    <div class="acc-section" data-section="basic">
+      <div class="acc-header"><h2>基本設定</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">素材タイプ</span>
+          <div class="radio-group" data-name="materialType">
+            <label class="radio-item"><input type="radio" name="materialType" value="exercise" checked>自主トレ指導書</label>
+            <label class="radio-item"><input type="radio" name="materialType" value="stretch">ストレッチカード</label>
+            <label class="radio-item"><input type="radio" name="materialType" value="adl">ADL指導書</label>
+          </div>
+          <p class="form-hint">素材タイプに応じてプロンプトの構成が変わります。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- サイズ・比率 -->
+    <div class="acc-section" data-section="size">
+      <div class="acc-header"><h2>サイズ・比率</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">比率</span>
+          <div class="radio-group" data-name="aspectRatio">
+            <label class="radio-item"><input type="radio" name="aspectRatio" value="1:1">1:1（スクエア）</label>
+            <label class="radio-item"><input type="radio" name="aspectRatio" value="4:3">4:3（横長：A4横）</label>
+            <label class="radio-item"><input type="radio" name="aspectRatio" value="3:4" checked>3:4（縦長：A4縦）</label>
+            <label class="radio-item"><input type="radio" name="aspectRatio" value="16:9">16:9（ワイド横長）</label>
+            <label class="radio-item"><input type="radio" name="aspectRatio" value="9:16">9:16（スマホ縦長）</label>
+          </div>
+          <p class="form-hint">印刷用は3:4（A4縦）、配布用は4:3が安定です。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 対象部位 -->
+    <div class="acc-section" data-section="bodyPart">
+      <div class="acc-header"><h2>対象部位</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">部位</span>
+          <div class="radio-group" data-name="bodyPart">
+            <label class="radio-item"><input type="radio" name="bodyPart" value="肩関節">肩関節</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="肘関節">肘関節</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="手関節・手指">手関節・手指</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="股関節">股関節</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="膝関節">膝関節</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="足関節・足趾">足関節・足趾</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="頚部">頚部</label>
+            <label class="radio-item"><input type="radio" name="bodyPart" value="腰部・体幹">腰部・体幹</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">部位の自由入力（任意）</span>
+          <input type="text" id="bodyPartCustom" placeholder="例：肩甲骨まわり、骨盤底筋 など">
+          <p class="form-hint">上の選択肢にない場合はここに入力。入力すると上の選択より優先されます。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 運動内容 -->
+    <div class="acc-section" data-section="exercise">
+      <div class="acc-header"><h2>運動内容</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">運動タイプ</span>
+          <div class="radio-group" data-name="exerciseType">
+            <label class="radio-item"><input type="radio" name="exerciseType" value="ストレッチ">ストレッチ</label>
+            <label class="radio-item"><input type="radio" name="exerciseType" value="筋力トレーニング">筋力トレーニング</label>
+            <label class="radio-item"><input type="radio" name="exerciseType" value="関節可動域訓練（ROM訓練）">関節可動域訓練</label>
+            <label class="radio-item"><input type="radio" name="exerciseType" value="バランス訓練">バランス訓練</label>
+            <label class="radio-item"><input type="radio" name="exerciseType" value="歩行訓練">歩行訓練</label>
+            <label class="radio-item"><input type="radio" name="exerciseType" value="ADL訓練">ADL訓練</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">具体的な運動名（任意）</span>
+          <input type="text" id="exerciseName" placeholder="例：パテラセッティング、タオルギャザー、カーフレイズ">
+          <p class="form-hint">具体的な運動名を入力するとプロンプトの精度が上がります。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 対象者・難易度 -->
+    <div class="acc-section" data-section="target">
+      <div class="acc-header"><h2>対象者・難易度</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">対象者</span>
+          <div class="radio-group" data-name="target">
+            <label class="radio-item"><input type="radio" name="target" value="高齢者（65歳以上）">高齢者</label>
+            <label class="radio-item"><input type="radio" name="target" value="成人（一般）">成人（一般）</label>
+            <label class="radio-item"><input type="radio" name="target" value="術後の患者">術後の方</label>
+            <label class="radio-item"><input type="radio" name="target" value="脳卒中後の患者">脳卒中後の方</label>
+            <label class="radio-item"><input type="radio" name="target" value="整形外科疾患の患者">整形外科疾患の方</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">難易度</span>
+          <div class="radio-group" data-name="difficulty">
+            <label class="radio-item"><input type="radio" name="difficulty" value="初級（軽負荷・安全重視）" checked>初級（軽負荷）</label>
+            <label class="radio-item"><input type="radio" name="difficulty" value="中級（適度な負荷）">中級（適度な負荷）</label>
+            <label class="radio-item"><input type="radio" name="difficulty" value="上級（しっかり負荷をかける）">上級（高負荷）</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 姿勢・動作 -->
+    <div class="acc-section" data-section="pose">
+      <div class="acc-header"><h2>姿勢・動作設定</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">開始姿勢</span>
+          <div class="radio-group" data-name="pose">
+            <label class="radio-item"><input type="radio" name="pose" value="座位（椅子に座った状態）">座位（椅子）</label>
+            <label class="radio-item"><input type="radio" name="pose" value="立位（立った状態）">立位</label>
+            <label class="radio-item"><input type="radio" name="pose" value="臥位（仰向け）">臥位（仰向け）</label>
+            <label class="radio-item"><input type="radio" name="pose" value="側臥位（横向き）">側臥位（横向き）</label>
+            <label class="radio-item"><input type="radio" name="pose" value="腹臥位（うつ伏せ）">腹臥位（うつ伏せ）</label>
+            <label class="radio-item"><input type="radio" name="pose" value="四つ這い">四つ這い</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">回数・セット</span>
+          <div class="radio-group" data-name="reps">
+            <label class="radio-item"><input type="radio" name="reps" value="10回 × 2セット">10回 × 2セット</label>
+            <label class="radio-item"><input type="radio" name="reps" value="10回 × 3セット" checked>10回 × 3セット</label>
+            <label class="radio-item"><input type="radio" name="reps" value="15回 × 2セット">15回 × 2セット</label>
+            <label class="radio-item"><input type="radio" name="reps" value="20秒キープ × 3セット">20秒キープ × 3</label>
+            <label class="radio-item"><input type="radio" name="reps" value="30秒キープ × 3セット">30秒キープ × 3</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">回数の自由入力（任意）</span>
+          <input type="text" id="repsCustom" placeholder="例：左右各5回 × 3セット">
+          <p class="form-hint">入力すると上の選択より優先されます。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- デザイン・スタイル -->
+    <div class="acc-section" data-section="design">
+      <div class="acc-header"><h2>デザイン・スタイル</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">画像スタイル</span>
+          <div class="radio-group" data-name="style">
+            <label class="radio-item"><input type="radio" name="style" value="simple" checked>シンプル線画（白背景）</label>
+            <label class="radio-item"><input type="radio" name="style" value="flat">フラットデザイン</label>
+            <label class="radio-item"><input type="radio" name="style" value="handdrawn">手書き風イラスト</label>
+            <label class="radio-item"><input type="radio" name="style" value="3d">3Dモデル</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">テキスト表示</span>
+          <div class="radio-group" data-name="textDisplay">
+            <label class="radio-item"><input type="radio" name="textDisplay" value="title_reps" checked>タイトル＋回数を表示</label>
+            <label class="radio-item"><input type="radio" name="textDisplay" value="title_only">タイトルのみ</label>
+            <label class="radio-item"><input type="radio" name="textDisplay" value="none">テキストなし</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">注意書き表示</span>
+          <div class="radio-group" data-name="caution">
+            <label class="radio-item"><input type="radio" name="caution" value="pain" checked>痛みが出たら中止</label>
+            <label class="radio-item"><input type="radio" name="caution" value="breath">呼吸を止めない</label>
+            <label class="radio-item"><input type="radio" name="caution" value="both">両方</label>
+            <label class="radio-item"><input type="radio" name="caution" value="none">表示しない</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 補足 -->
+    <div class="acc-section" data-section="notes">
+      <div class="acc-header"><h2>補足・特記事項</h2><span class="acc-toggle"></span></div>
+      <div class="acc-body">
+        <div class="form-group">
+          <span class="form-label">自由入力（任意）</span>
+          <textarea id="notes" placeholder="例：セラバンドを使用、手すりにつかまった状態で実施、人工関節の方向け など"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /settings-panel -->
+
+  <!-- Right: Prompt Preview -->
+  <div class="preview-panel">
+    <div class="preview-header">
+      <h2>Main Prompt（コピー用）</h2>
+      <span class="preview-meta" id="previewMeta">自主トレ指導書 ・ 3:4 ・ v1.0.0</span>
+    </div>
+    <div class="preview-body">
+      <div class="prompt-text" id="promptOutput">
+        <span class="prompt-empty">左のパネルで設定を選択すると、ここにプロンプトがリアルタイムで生成されます。</span>
+      </div>
+    </div>
+  </div><!-- /preview-panel -->
+
+</div><!-- /main-layout -->
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== Accordion toggle =====
+  document.querySelectorAll('.acc-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.parentElement.classList.toggle('collapsed');
     });
+  });
 
-    function getSelectedChip(groupId) {
-      const selected = document.querySelector(`#${groupId} .chip.selected`);
-      return selected ? selected.dataset.value : '';
+  // ===== Style descriptions map =====
+  const styleMap = {
+    simple: '医療向けのシンプルな線画イラスト。白背景。黒い輪郭線で人体を描き、動きの方向を矢印で明示する。色は最小限（アクセント1色まで）。清潔感があり、印刷しても見やすいデザイン',
+    flat: 'やさしい色合いのフラットデザインイラスト。親しみやすいキャラクター。背景は白または淡色。動きの方向を矢印で明示。患者さんが安心できる温かみのあるデザイン',
+    handdrawn: '手書き風の温かみのあるイラスト。パステルカラー。やわらかいタッチで人体を描く。動きの方向を矢印で明示。リラックスした印象のデザイン',
+    '3d': '写実的な3Dレンダリング。解剖学的に正確な人体モデル。白背景。動きの方向を矢印で明示。医療専門家が使用する指導書にふさわしいクオリティ'
+  };
+
+  const materialTypeLabels = {
+    exercise: '自主トレ指導書',
+    stretch: 'ストレッチカード',
+    adl: 'ADL指導書'
+  };
+
+  // ===== Get form value helper =====
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+  function getInput(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  // ===== Build prompt =====
+  function buildPrompt() {
+    const materialType = getRadio('materialType');
+    const aspectRatio = getRadio('aspectRatio');
+    const bodyPart = getInput('bodyPartCustom') || getRadio('bodyPart');
+    const exerciseType = getRadio('exerciseType');
+    const exerciseName = getInput('exerciseName');
+    const target = getRadio('target');
+    const difficulty = getRadio('difficulty');
+    const pose = getRadio('pose');
+    const reps = getInput('repsCustom') || getRadio('reps');
+    const style = getRadio('style');
+    const textDisplay = getRadio('textDisplay');
+    const caution = getRadio('caution');
+    const notes = getInput('notes');
+
+    // Update meta
+    const metaLabel = materialTypeLabels[materialType] || '自主トレ指導書';
+    document.getElementById('previewMeta').textContent = `${metaLabel} ・ ${aspectRatio || '3:4'} ・ v1.0.0`;
+
+    // Need at least body part or exercise type
+    if (!bodyPart && !exerciseType) {
+      document.getElementById('promptOutput').innerHTML =
+        '<span class="prompt-empty">左のパネルで「対象部位」または「運動内容」を選択すると、\nここにプロンプトがリアルタイムで生成されます。</span>';
+      return '';
     }
 
-    function getSelectValue(id) {
-      return document.getElementById(id).value;
+    // Build title
+    let title = '';
+    if (bodyPart && exerciseType) {
+      title = `${bodyPart}の${exerciseType}`;
+    } else if (bodyPart) {
+      title = `${bodyPart}の自主トレーニング`;
+    } else {
+      title = exerciseType;
+    }
+    if (exerciseName) {
+      title += `（${exerciseName}）`;
     }
 
-    function buildPrompt() {
-      const bodyPart = getSelectedChip('bodyPartChips');
-      const exerciseType = getSelectedChip('exerciseTypeChips');
-      const target = getSelectValue('target');
-      const difficulty = getSelectValue('difficulty');
-      const pose = getSelectValue('pose');
-      const style = getSelectValue('style');
-      const reps = getSelectValue('reps');
-      const notes = document.getElementById('notes').value.trim();
+    let p = '';
 
-      if (!bodyPart || !exerciseType) {
-        return null;
+    // Introduction
+    p += `${metaLabel}用の画像を1枚生成する（文字が読めること最優先）。\n\n`;
+
+    // Basic info
+    p += `【素材タイプ】${metaLabel}\n`;
+    p += `【比率】${aspectRatio}\n\n`;
+
+    // Exercise content
+    p += `【運動内容】\n`;
+    if (bodyPart) p += `- 対象部位：${bodyPart}\n`;
+    if (exerciseType) p += `- 運動タイプ：${exerciseType}\n`;
+    if (exerciseName) p += `- 運動名：${exerciseName}\n`;
+    if (target) p += `- 対象者：${target}\n`;
+    if (difficulty) p += `- 難易度：${difficulty}\n`;
+    if (pose) p += `- 開始姿勢：${pose}\n`;
+    if (reps) p += `- 回数：${reps}\n`;
+    p += `\n`;
+
+    // Text in image
+    if (textDisplay !== 'none') {
+      p += `【画像内テキスト】\n`;
+      p += `- タイトル：「${title}」を大きく読みやすく配置\n`;
+      if (textDisplay === 'title_reps' && reps) {
+        p += `- 回数表示：「${reps}」をタイトル下に配置\n`;
       }
 
-      let prompt = `リハビリ自主トレーニング用の指導素材画像を1枚生成してください。\n\n`;
-      prompt += `【対象部位】${bodyPart}\n`;
-      prompt += `【運動内容】${exerciseType}\n`;
-
-      if (target) prompt += `【対象者】${target}\n`;
-      if (difficulty) prompt += `【難易度】${difficulty}\n`;
-      if (pose) prompt += `【姿勢】${pose}\n`;
-      if (reps) prompt += `【回数】${reps}\n`;
-
-      prompt += `\n`;
-      prompt += `【画像の要件】\n`;
-
-      if (style) {
-        prompt += `- スタイル：${style}\n`;
-      } else {
-        prompt += `- スタイル：医療向けのシンプルなイラスト、白背景\n`;
+      // Caution text
+      if (caution === 'pain') {
+        p += `- 注意書き：「※痛みが出たら中止してください」を下部に小さく配置\n`;
+      } else if (caution === 'breath') {
+        p += `- 注意書き：「※呼吸を止めずに行いましょう」を下部に小さく配置\n`;
+      } else if (caution === 'both') {
+        p += `- 注意書き：「※痛みが出たら中止 ／ 呼吸を止めずに」を下部に小さく配置\n`;
       }
-
-      prompt += `- 運動のスタートとフィニッシュの姿勢がわかるように、動きの方向を矢印で明示する\n`;
-      prompt += `- 画像内に以下のテキストを含める：\n`;
-      prompt += `  - タイトル：「${bodyPart}の${exerciseType.split('（')[0]}」\n`;
-
-      if (reps) {
-        prompt += `  - 回数表示：「${reps}」\n`;
-      }
-
-      prompt += `- 患者さんが自宅で見ながら一人で実施できるよう、手順がひと目でわかる構成にする\n`;
-      prompt += `- 日本語で表記する\n`;
-
-      if (notes) {
-        prompt += `\n【補足】\n${notes}\n`;
-      }
-
-      return prompt;
+      p += `- 日本語で表記する\n`;
+      p += `\n`;
     }
 
-    // Generate
-    document.getElementById('generateBtn').addEventListener('click', () => {
-      const prompt = buildPrompt();
+    // Layout
+    p += `【レイアウト】\n`;
+    p += `- 文字が読めること最優先（詰め込み禁止）\n`;
+    p += `- 基本構図：大きい文字＋シンプルなイラスト（1〜2点まで）\n`;
+    p += `- 運動のスタートとフィニッシュの姿勢がわかるように、動きの方向を矢印で明示する\n`;
+    p += `- 患者さんが自宅で見ながら一人で実施できるよう、手順がひと目でわかる構成にする\n`;
+    p += `- タイトルは目立つ大きさで配置し、余白を十分にとる\n`;
+    p += `- 文字量は最小限（少ない言葉で強く）。小さい文字を増やさない\n`;
+    p += `\n`;
 
-      if (!prompt) {
-        alert('「対象部位」と「運動の種類」は必ず選択してください。');
-        return;
-      }
+    // Design
+    p += `【デザイン・色】\n`;
+    p += `- ${styleMap[style] || styleMap.simple}\n`;
+    p += `- カラーは白・黒・アクセント1色のみ\n`;
+    p += `- 写真風/フォトリアルにはしない（イラスト/図解としてクリーンに）\n`;
+    p += `- テクスチャ：使わない（ノイズなし）\n`;
+    p += `- グラデーションは使わない\n`;
 
+    // Notes
+    if (notes) {
+      p += `\n【補足】\n${notes}\n`;
+    }
+
+    return p;
+  }
+
+  // ===== Render prompt =====
+  function renderPrompt() {
+    const prompt = buildPrompt();
+    if (prompt) {
       document.getElementById('promptOutput').textContent = prompt;
-      document.getElementById('outputSection').classList.add('visible');
-      document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 
-      // Reset copy button
-      const copyBtn = document.getElementById('copyBtn');
-      copyBtn.textContent = 'コピーする';
-      copyBtn.classList.remove('copied');
-    });
+  // ===== Auto-update on any input change =====
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', renderPrompt));
+  document.querySelectorAll('input[type="text"], textarea').forEach(el => el.addEventListener('input', renderPrompt));
 
-    // Copy
-    document.getElementById('copyBtn').addEventListener('click', () => {
-      const text = document.getElementById('promptOutput').textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = 'コピーしました！';
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = 'コピーする';
-          btn.classList.remove('copied');
-        }, 2000);
-      });
+  // Initial render
+  renderPrompt();
+
+  // ===== Header Buttons =====
+
+  // Copy
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const text = document.getElementById('promptOutput').textContent;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'コピー済み';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 2000);
     });
-  </script>
+  });
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('すべての設定をリセットしますか？')) return;
+    document.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = r.defaultChecked; });
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => { el.value = ''; });
+    renderPrompt();
+  });
+
+  // MD Download
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const text = document.getElementById('promptOutput').textContent;
+    if (!text) return;
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jishtore-prompt.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // Export JSON
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const data = {};
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r => { data[r.name] = r.value; });
+    data.bodyPartCustom = getInput('bodyPartCustom');
+    data.exerciseName = getInput('exerciseName');
+    data.repsCustom = getInput('repsCustom');
+    data.notes = getInput('notes');
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jishtore-settings.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // Import JSON
+  document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        // Restore radios
+        Object.keys(data).forEach(key => {
+          if (['bodyPartCustom', 'exerciseName', 'repsCustom', 'notes'].includes(key)) {
+            const el = document.getElementById(key);
+            if (el) el.value = data[key] || '';
+          } else {
+            const radio = document.querySelector(`input[name="${key}"][value="${data[key]}"]`);
+            if (radio) radio.checked = true;
+          }
+        });
+        renderPrompt();
+      } catch {
+        alert('JSONファイルの読み込みに失敗しました。');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+})();
+</script>
 </body>
 </html>
