@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自主トレ素材つくれるくん</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent: #f0f9ff;
+      --success: #10b981;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .form-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .form-section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      display: inline-block;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: var(--card);
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      background: var(--accent);
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .generate-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 20px;
+    }
+
+    .generate-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .generate-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .output-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: none;
+    }
+
+    .output-section.visible {
+      display: block;
+    }
+
+    .output-section h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .prompt-output {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 12px;
+      min-height: 80px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #059669;
+    }
+
+    .copy-btn.copied {
+      background: #64748b;
+    }
+
+    .tip {
+      margin-top: 12px;
+      padding: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #92400e;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 16px 12px 32px; }
+      header h1 { font-size: 1.3rem; }
+      .form-section { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>自主トレ素材つくれるくん</h1>
+      <p>Nano Banana で使えるリハビリ自主トレ素材用プロンプトを簡単生成</p>
+    </header>
+
+    <!-- 部位選択 -->
+    <div class="form-section">
+      <h2>対象部位</h2>
+      <div class="form-group">
+        <label>部位を選んでください</label>
+        <div class="chip-group" id="bodyPartChips">
+          <span class="chip" data-value="肩関節">肩関節</span>
+          <span class="chip" data-value="肘関節">肘関節</span>
+          <span class="chip" data-value="手関節・手指">手関節・手指</span>
+          <span class="chip" data-value="股関節">股関節</span>
+          <span class="chip" data-value="膝関節">膝関節</span>
+          <span class="chip" data-value="足関節・足趾">足関節・足趾</span>
+          <span class="chip" data-value="頚部">頚部</span>
+          <span class="chip" data-value="腰部・体幹">腰部・体幹</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 運動の種類 -->
+    <div class="form-section">
+      <h2>運動の種類</h2>
+      <div class="form-group">
+        <label>運動タイプを選んでください</label>
+        <div class="chip-group" id="exerciseTypeChips">
+          <span class="chip" data-value="ストレッチ（柔軟性改善）">ストレッチ</span>
+          <span class="chip" data-value="筋力トレーニング（筋力強化）">筋力トレーニング</span>
+          <span class="chip" data-value="関節可動域訓練（ROM訓練）">関節可動域訓練</span>
+          <span class="chip" data-value="バランス訓練（バランス能力向上）">バランス訓練</span>
+          <span class="chip" data-value="歩行訓練（歩行能力改善）">歩行訓練</span>
+          <span class="chip" data-value="日常生活動作訓練（ADL訓練）">ADL訓練</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 詳細設定 -->
+    <div class="form-section">
+      <h2>詳細設定</h2>
+
+      <div class="form-group">
+        <label for="target">対象者</label>
+        <select id="target">
+          <option value="">選択してください</option>
+          <option value="高齢者（65歳以上）">高齢者</option>
+          <option value="成人（一般）">成人（一般）</option>
+          <option value="術後リハビリ中の患者">術後の方</option>
+          <option value="脳卒中後の患者">脳卒中後の方</option>
+          <option value="整形外科疾患の患者">整形外科疾患の方</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="difficulty">難易度</label>
+        <select id="difficulty">
+          <option value="">選択してください</option>
+          <option value="初級（負荷が軽く安全に行える）">初級（軽負荷）</option>
+          <option value="中級（適度な負荷）">中級（適度な負荷）</option>
+          <option value="上級（しっかり負荷をかける）">上級（高負荷）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pose">姿勢・体位</label>
+        <select id="pose">
+          <option value="">選択してください</option>
+          <option value="座位（椅子に座った状態）">座位（椅子）</option>
+          <option value="立位（立った状態）">立位</option>
+          <option value="臥位（仰向けに寝た状態）">臥位（仰向け）</option>
+          <option value="側臥位（横向きに寝た状態）">側臥位（横向き）</option>
+          <option value="四つ這い">四つ這い</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="style">画像スタイル</label>
+        <select id="style">
+          <option value="">選択してください</option>
+          <option value="医療向けのシンプルなイラスト、線画ベース、白背景、わかりやすい矢印で動きの方向を示す">シンプルなイラスト（線画）</option>
+          <option value="やさしい色合いのフラットデザインイラスト、親しみやすいキャラクター">フラットデザイン（親しみやすい）</option>
+          <option value="写実的な3Dレンダリング、解剖学的に正確な人体モデル">3Dモデル（リアル）</option>
+          <option value="手書き風の温かみのあるイラスト、パステルカラー">手書き風イラスト</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="reps">回数・セット</label>
+        <select id="reps">
+          <option value="">選択してください</option>
+          <option value="10回 × 2セット">10回 × 2セット</option>
+          <option value="10回 × 3セット">10回 × 3セット</option>
+          <option value="15回 × 2セット">15回 × 2セット</option>
+          <option value="20秒キープ × 3セット">20秒キープ × 3セット</option>
+          <option value="30秒キープ × 3セット">30秒キープ × 3セット</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">補足・特記事項（任意）</label>
+        <textarea id="notes" placeholder="例：痛みが出たら中止する注意書きを入れたい、セラバンドを使用 など"></textarea>
+      </div>
+    </div>
+
+    <!-- 生成ボタン -->
+    <button class="generate-btn" id="generateBtn">プロンプトを生成する</button>
+
+    <!-- 出力 -->
+    <div class="output-section" id="outputSection">
+      <h2>生成されたプロンプト</h2>
+      <div class="prompt-output" id="promptOutput"></div>
+      <button class="copy-btn" id="copyBtn">コピーする</button>
+      <div class="tip">
+        このプロンプトをコピーして、Google Gemini（Nano Banana）の画像生成に貼り付けてください。必要に応じてプロンプトを微調整すると、より理想的な素材が生成されます。
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Chip selection (single select per group)
+    document.querySelectorAll('.chip-group').forEach(group => {
+      group.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+          chip.classList.toggle('selected');
+        });
+      });
+    });
+
+    function getSelectedChip(groupId) {
+      const selected = document.querySelector(`#${groupId} .chip.selected`);
+      return selected ? selected.dataset.value : '';
+    }
+
+    function getSelectValue(id) {
+      return document.getElementById(id).value;
+    }
+
+    function buildPrompt() {
+      const bodyPart = getSelectedChip('bodyPartChips');
+      const exerciseType = getSelectedChip('exerciseTypeChips');
+      const target = getSelectValue('target');
+      const difficulty = getSelectValue('difficulty');
+      const pose = getSelectValue('pose');
+      const style = getSelectValue('style');
+      const reps = getSelectValue('reps');
+      const notes = document.getElementById('notes').value.trim();
+
+      if (!bodyPart || !exerciseType) {
+        return null;
+      }
+
+      let prompt = `リハビリ自主トレーニング用の指導素材画像を1枚生成してください。\n\n`;
+      prompt += `【対象部位】${bodyPart}\n`;
+      prompt += `【運動内容】${exerciseType}\n`;
+
+      if (target) prompt += `【対象者】${target}\n`;
+      if (difficulty) prompt += `【難易度】${difficulty}\n`;
+      if (pose) prompt += `【姿勢】${pose}\n`;
+      if (reps) prompt += `【回数】${reps}\n`;
+
+      prompt += `\n`;
+      prompt += `【画像の要件】\n`;
+
+      if (style) {
+        prompt += `- スタイル：${style}\n`;
+      } else {
+        prompt += `- スタイル：医療向けのシンプルなイラスト、白背景\n`;
+      }
+
+      prompt += `- 運動のスタートとフィニッシュの姿勢がわかるように、動きの方向を矢印で明示する\n`;
+      prompt += `- 画像内に以下のテキストを含める：\n`;
+      prompt += `  - タイトル：「${bodyPart}の${exerciseType.split('（')[0]}」\n`;
+
+      if (reps) {
+        prompt += `  - 回数表示：「${reps}」\n`;
+      }
+
+      prompt += `- 患者さんが自宅で見ながら一人で実施できるよう、手順がひと目でわかる構成にする\n`;
+      prompt += `- 日本語で表記する\n`;
+
+      if (notes) {
+        prompt += `\n【補足】\n${notes}\n`;
+      }
+
+      return prompt;
+    }
+
+    // Generate
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      const prompt = buildPrompt();
+
+      if (!prompt) {
+        alert('「対象部位」と「運動の種類」は必ず選択してください。');
+        return;
+      }
+
+      document.getElementById('promptOutput').textContent = prompt;
+      document.getElementById('outputSection').classList.add('visible');
+      document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Reset copy button
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.textContent = 'コピーする';
+      copyBtn.classList.remove('copied');
+    });
+
+    // Copy
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const text = document.getElementById('promptOutput').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'コピーしました！';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'コピーする';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>
