@@ -417,12 +417,8 @@
         </div>
         <div class="form-group" id="repsRadioSection">
           <span class="form-label">回数・セット</span>
-          <div class="radio-group" data-name="reps">
-            <label class="radio-item"><input type="radio" name="reps" value="10回 × 2セット">10回 × 2セット</label>
-            <label class="radio-item"><input type="radio" name="reps" value="10回 × 3セット" checked>10回 × 3セット</label>
-            <label class="radio-item"><input type="radio" name="reps" value="15回 × 2セット">15回 × 2セット</label>
-            <label class="radio-item"><input type="radio" name="reps" value="20秒キープ × 3セット">20秒キープ × 3</label>
-            <label class="radio-item"><input type="radio" name="reps" value="30秒キープ × 3セット">30秒キープ × 3</label>
+          <div class="radio-group" id="repsOptions" data-name="reps">
+            <!-- 素材タイプに応じて動的に生成 -->
           </div>
         </div>
         <div class="form-group" id="repsCustomSection">
@@ -505,6 +501,37 @@
     });
   });
 
+  // ===== Click-to-deselect for radio buttons =====
+  function attachDeselect(radio) {
+    radio.addEventListener('mousedown', function() {
+      this._wasChecked = this.checked;
+    });
+    radio.addEventListener('click', function() {
+      if (this._wasChecked) {
+        this.checked = false;
+        renderPrompt();
+      }
+    });
+  }
+
+  // ===== Reps options per material type =====
+  const repsMap = {
+    exercise: [
+      { value: '10回 × 2セット', label: '10回 × 2セット' },
+      { value: '10回 × 3セット', label: '10回 × 3セット' },
+      { value: '15回 × 2セット', label: '15回 × 2セット' },
+      { value: '15回 × 3セット', label: '15回 × 3セット' },
+      { value: '20回 × 2セット', label: '20回 × 2セット' },
+    ],
+    stretch: [
+      { value: '10秒キープ × 3セット', label: '10秒 × 3セット' },
+      { value: '20秒キープ × 3セット', label: '20秒 × 3セット' },
+      { value: '30秒キープ × 3セット', label: '30秒 × 3セット' },
+      { value: '30秒キープ × 2セット', label: '30秒 × 2セット' },
+      { value: '60秒キープ × 2セット', label: '60秒 × 2セット' },
+    ]
+  };
+
   // ===== Content options per material type =====
   const contentMap = {
     exercise: [
@@ -573,19 +600,34 @@
   // ===== Render content options =====
   function updateContentOptions() {
     const materialType = getRadio('materialType');
+
+    // Content options
     const options = contentMap[materialType] || contentMap.exercise;
     const container = document.getElementById('contentOptions');
-    container.innerHTML = options.map((opt, i) =>
-      `<label class="radio-item"><input type="radio" name="content" value="${opt.value}"${i === 0 ? ' checked' : ''}>${opt.label}</label>`
+    container.innerHTML = options.map(opt =>
+      `<label class="radio-item"><input type="radio" name="content" value="${opt.value}">${opt.label}</label>`
     ).join('');
     document.getElementById('contentLabel').textContent = contentLabelMap[materialType] || '実施内容';
-    // Re-attach listeners for new radios
-    container.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', renderPrompt));
+    container.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.addEventListener('change', renderPrompt);
+      attachDeselect(r);
+    });
 
     // ADL指導の場合は回数・セットを非表示
     const isAdl = materialType === 'adl';
     document.getElementById('repsRadioSection').style.display = isAdl ? 'none' : '';
     document.getElementById('repsCustomSection').style.display = isAdl ? 'none' : '';
+
+    // Reps options（ストレッチは秒数キープ系）
+    const repsOptions = repsMap[materialType] || repsMap.exercise;
+    const repsContainer = document.getElementById('repsOptions');
+    repsContainer.innerHTML = repsOptions.map(opt =>
+      `<label class="radio-item"><input type="radio" name="reps" value="${opt.value}">${opt.label}</label>`
+    ).join('');
+    repsContainer.querySelectorAll('input[type="radio"]').forEach(r => {
+      r.addEventListener('change', renderPrompt);
+      attachDeselect(r);
+    });
   }
 
   // ===== Style descriptions map =====
@@ -702,11 +744,15 @@
   }
 
   // ===== Auto-update on any input change =====
-  document.querySelectorAll('input[name="materialType"]').forEach(r => r.addEventListener('change', () => {
-    updateContentOptions();
-    renderPrompt();
-  }));
-  document.querySelectorAll('input[type="radio"]:not([name="materialType"])').forEach(r => r.addEventListener('change', renderPrompt));
+  document.querySelectorAll('input[name="materialType"]').forEach(r => {
+    r.addEventListener('change', () => { updateContentOptions(); renderPrompt(); });
+    attachDeselect(r);
+  });
+  // Static radios (excluding materialType and dynamic ones)
+  document.querySelectorAll('input[type="radio"]:not([name="materialType"]):not([name="content"]):not([name="reps"])').forEach(r => {
+    r.addEventListener('change', renderPrompt);
+    attachDeselect(r);
+  });
   document.querySelectorAll('input[type="text"], textarea').forEach(el => el.addEventListener('input', renderPrompt));
 
   // Initial setup
